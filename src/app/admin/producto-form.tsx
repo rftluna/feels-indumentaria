@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Category, Product } from "@/lib/types";
 import { arbolCategorias, slugUnico } from "@/lib/categorias";
-import { borrarImagen, subirImagen, validarImagen } from "@/lib/imagenes";
+import { borrarImagen, prepararImagen, subirImagen } from "@/lib/imagenes";
 
 /** Talles que se ofrecen con un clic; los demás (36, 38, Único...) se escriben a mano */
 const TALLES_COMUNES = ["XS", "S", "M", "L", "XL", "XXL"];
@@ -36,7 +36,8 @@ export function ProductoForm({ sb, categories, products, producto, onCerrar, onG
   const [promoPorcentaje, setPromoPorcentaje] = useState(producto?.promo_percent ? String(producto.promo_percent) : "10");
   const [promoMinimo, setPromoMinimo] = useState(producto?.promo_min_qty ? String(producto.promo_min_qty) : "2");
   const [activo, setActivo] = useState(producto?.active ?? true);
-  const [foto, setFoto] = useState<File | null>(null);
+  const [foto, setFoto] = useState<Blob | null>(null);
+  const [preparandoFoto, setPreparandoFoto] = useState(false);
   const [vistaPrevia, setVistaPrevia] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -57,15 +58,22 @@ export function ProductoForm({ sb, categories, products, producto, onCerrar, onG
 
   const alternarTalle = (t: string) => setTalles((ts) => (ts.includes(t) ? ts.filter((x) => x !== t) : [...ts, t]));
 
-  const elegirFoto = (f: File | undefined) => {
+  // La foto se achica al elegirla (si es pesada): la vista previa muestra lo que se va a subir
+  const elegirFoto = async (f: File | undefined) => {
     if (!f) return;
-    const problema = validarImagen(f);
-    if (problema) return setError(problema);
     setError(null);
-    if (vistaRef.current) URL.revokeObjectURL(vistaRef.current);
-    vistaRef.current = URL.createObjectURL(f);
-    setVistaPrevia(vistaRef.current);
-    setFoto(f);
+    setPreparandoFoto(true);
+    try {
+      const lista = await prepararImagen(f);
+      if (vistaRef.current) URL.revokeObjectURL(vistaRef.current);
+      vistaRef.current = URL.createObjectURL(lista);
+      setVistaPrevia(vistaRef.current);
+      setFoto(lista);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No pudimos leer esa foto. Probá con otra.");
+    } finally {
+      setPreparandoFoto(false);
+    }
   };
 
   /** Valida y arma la fila para la base. Devuelve un mensaje si algo está mal. */
@@ -149,9 +157,9 @@ export function ProductoForm({ sb, categories, products, producto, onCerrar, onG
               {fotoActual ? (
                 <Image src={fotoActual} alt="Foto del producto" fill unoptimized className="object-cover" />
               ) : (
-                <span className="px-3">Tocá para elegir una foto<br />(JPG, PNG o WebP, hasta 5 MB)</span>
+                <span className="px-3">{preparandoFoto ? "Preparando la foto..." : <>Tocá para elegir una foto<br />(si es pesada, la achicamos sola)</>}</span>
               )}
-              <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => elegirFoto(e.target.files?.[0])} />
+              <input type="file" accept="image/*" className="hidden" disabled={preparandoFoto} onChange={(e) => { void elegirFoto(e.target.files?.[0]); e.target.value = ""; }} />
             </label>
             {fotoActual && <p className="mt-1 text-center text-xs text-neutral-500">Tocá la foto para cambiarla</p>}
           </div>
@@ -224,7 +232,7 @@ export function ProductoForm({ sb, categories, products, producto, onCerrar, onG
 
         <div className="flex justify-end gap-3">
           <button type="button" onClick={onCerrar} disabled={guardando} className="cursor-pointer border border-neutral-400 px-5 py-2 text-xs font-bold uppercase hover:border-black">Cancelar</button>
-          <button disabled={guardando} className="cursor-pointer bg-black px-5 py-2 text-xs font-bold text-white uppercase disabled:opacity-50">
+          <button disabled={guardando || preparandoFoto} className="cursor-pointer bg-black px-5 py-2 text-xs font-bold text-white uppercase disabled:opacity-50">
             {guardando ? "Guardando..." : nuevo ? "Crear producto" : "Guardar cambios"}
           </button>
         </div>

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Product } from "@/lib/types";
-import { PORTADA_DEFAULT, borrarImagen, subirImagen } from "@/lib/imagenes";
+import { PORTADA_DEFAULT, borrarImagen, mensajeDeError, subirImagen } from "@/lib/imagenes";
 
 const boton = "bg-black px-3 py-1 text-xs font-bold text-white uppercase disabled:opacity-50";
 const botonLinea = "border border-black px-3 py-1 text-xs font-bold uppercase disabled:opacity-50";
@@ -16,7 +16,11 @@ export function FotosAdmin({ sb, products, onChange }: { sb: SupabaseClient; pro
 
   useEffect(() => {
     sb.from("site_images").select("url").eq("key", "portada").maybeSingle()
-      .then(({ data }) => setPortada(data?.url ?? null));
+      .then(({ data, error }) => {
+        setPortada(data?.url ?? null);
+        // Si falta la tabla (no se corrió supabase/fotos.sql) se avisa antes de intentar subir
+        if (error) setMensaje(mensajeDeError(error, "la portada"));
+      });
   }, [sb]);
 
   const ejecutar = async (id: string, tarea: () => Promise<void>, ok: string) => {
@@ -38,7 +42,7 @@ export function FotosAdmin({ sb, products, onChange }: { sb: SupabaseClient; pro
       const { error } = await sb.from("site_images").upsert({ key: "portada", url, updated_at: new Date().toISOString() });
       if (error) {
         await borrarImagen(sb, url);
-        throw new Error("No pudimos guardar la portada.");
+        throw new Error(mensajeDeError(error, "la portada"));
       }
       await borrarImagen(sb, portada);
       setPortada(url);
@@ -48,7 +52,7 @@ export function FotosAdmin({ sb, products, onChange }: { sb: SupabaseClient; pro
     if (!window.confirm("¿Borrar la portada subida y volver a la foto original?")) return;
     ejecutar("portada", async () => {
       const { error } = await sb.from("site_images").delete().eq("key", "portada");
-      if (error) throw new Error("No pudimos borrar la portada.");
+      if (error) throw new Error(mensajeDeError(error, "la portada"));
       await borrarImagen(sb, portada);
       setPortada(null);
     }, "Se volvió a la portada original.");
@@ -60,7 +64,7 @@ export function FotosAdmin({ sb, products, onChange }: { sb: SupabaseClient; pro
       const { error } = await sb.from("products").update({ image_url: url }).eq("id", p.id);
       if (error) {
         await borrarImagen(sb, url);
-        throw new Error("No pudimos guardar la foto del producto.");
+        throw new Error(mensajeDeError(error, "la foto del producto"));
       }
       await borrarImagen(sb, p.image_url);
       onChange();
@@ -70,7 +74,7 @@ export function FotosAdmin({ sb, products, onChange }: { sb: SupabaseClient; pro
     if (!window.confirm(`¿Borrar la foto de ${p.name}? El producto queda sin foto.`)) return;
     ejecutar(`p${p.id}`, async () => {
       const { error } = await sb.from("products").update({ image_url: null }).eq("id", p.id);
-      if (error) throw new Error("No pudimos borrar la foto del producto.");
+      if (error) throw new Error(mensajeDeError(error, "la foto del producto"));
       await borrarImagen(sb, p.image_url);
       onChange();
     }, `Se borró la foto de ${p.name}.`);
@@ -89,8 +93,9 @@ export function FotosAdmin({ sb, products, onChange }: { sb: SupabaseClient; pro
             <div className="flex flex-wrap gap-2">
               <SubirArchivo texto={portada ? "Cambiar portada" : "Subir portada"} disabled={ocupado !== null} onFile={cambiarPortada} />
               {portada && <button onClick={restaurarPortada} disabled={ocupado !== null} className={botonLinea}>Borrar</button>}
+              {ocupado === "portada" && <span className="self-center text-xs text-neutral-500">Guardando...</span>}
             </div>
-            <p className="text-xs text-neutral-500">Ideal: foto horizontal, al menos 1600 px de ancho. JPG, PNG o WebP de hasta 5 MB.</p>
+            <p className="text-xs text-neutral-500">Ideal: foto horizontal. Podés subirla tal como sale del celular: si es pesada, la achicamos sola.</p>
           </div>
         </div>
       </section>
@@ -124,7 +129,7 @@ function SubirArchivo({ texto, disabled, onFile }: { texto: string; disabled: bo
       {texto}
       <input
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/*"
         className="hidden"
         disabled={disabled}
         onChange={(e) => {
