@@ -1,0 +1,70 @@
+# Copia de seguridad semanal de la base de datos (Supabase plan Free: no incluye backups).
+# Exporta roles, esquema y datos con `supabase db dump` (lo que recomienda Supabase), los
+# comprime en un .7z cifrado con contraseña y lo guarda como artifact de GitHub por 90 días.
+# Necesita dos secretos del repo (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL  cadena de conexión "Session pooler" de Supabase (con la contraseña de la base)
+#   BACKUP_PASSWORD  contraseña para cifrar la copia (16 caracteres o más; guardala bien)
+# Cómo restaurar: docs/COPIAS-DE-SEGURIDAD.md
+name: Copia de seguridad
+
+on:
+  schedule:
+    - cron: "23 6 * * 1" # lunes 03:23 (Argentina)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copia-de-seguridad
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Exportar la base (roles, esquema y datos)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            echo "::error::Falta el secreto SUPABASE_DB_URL (ver docs/COPIAS-DE-SEGURIDAD.md)"; exit 1
+          fi
+          mkdir -p copia
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f copia/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f copia/esquema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f copia/datos.sql --use-copy --data-only
+          # Controles mínimos: que estén las tablas de la tienda y sus datos
+          grep -Eq 'CREATE TABLE[^(]*"?public"?\."?products"?' copia/esquema.sql
+          grep -Eq '^COPY "?public"?\."?products"?' copia/datos.sql
+          ls -l copia
+
+      - name: Cifrar la copia
+        env:
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ "${#BACKUP_PASSWORD}" -lt 16 ]; then
+            echo "::error::El secreto BACKUP_PASSWORD falta o tiene menos de 16 caracteres"; exit 1
+          fi
+          command -v 7z >/dev/null || sudo apt-get install -y -q p7zip-full
+          archivo="copia-$(date -u +%Y-%m-%d).7z"
+          # -mhe=on cifra también los nombres de archivo (AES-256)
+          7z a -t7z -mhe=on -p"$BACKUP_PASSWORD" "$archivo" ./copia/* > /dev/null
+          7z t -p"$BACKUP_PASSWORD" "$archivo" > /dev/null
+          rm -rf copia
+          echo "ARCHIVO=$archivo" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCHIVO }}
+          path: ${{ env.ARCHIVO }}
+          retention-days: 90
+          if-no-files-found: error
+          compression-level: 0

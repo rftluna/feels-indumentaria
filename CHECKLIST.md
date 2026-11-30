@@ -82,6 +82,6 @@ Estado en Feels Indumentaria: ✅ hecho · 🟡 parcial / se verifica después d
 | D4 | Derecho de supresión: eliminar mi cuenta | ✅ Mi cuenta |
 | D5 | Política de privacidad con plazos, proveedores y derechos | ✅ `/info#privacidad` |
 | D6 | CI con lint, tipos, build y auditoría de dependencias | ✅ `.github/workflows/ci.yml` |
-| D7 | 2FA en GitHub, Vercel y Supabase | 🟡 se activa en cada servicio |
-| D8 | Copias de seguridad y prueba de restauración | 🟡 manual (plan Free) |
-| D9 | Protección de `main` y secret scanning en GitHub | 🟡 se activa en GitHub |
+| D7 | 2FA en GitHub, Vercel y Supabase | ✅ app de autenticación |
+| D8 | Copias de seguridad y prueba de restauración | ✅ semanal cifrada (`backup.yml`) · 🟡 restaurar cada 3 meses |
+| D9 | Protección de `main` y secret scanning en GitHub | ✅ reglas de rama, secret scanning, CodeQL |

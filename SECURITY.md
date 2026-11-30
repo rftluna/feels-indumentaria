@@ -1,4 +1,4 @@
-# Seguridad — 30 medidas aplicadas
+# Seguridad — 31 medidas aplicadas
 
 Controles alineados con SOC 2 (seguridad, disponibilidad y privacidad), ISO/IEC 27001:2022
 (Anexo A) e ISO/IEC 27701 (privacidad). No es una certificación: es la base documentada que
@@ -50,11 +50,17 @@ pide una auditoría.
 29. **CI** (`.github/workflows/ci.yml`): lint, tipos, build y `npm audit` en cada PR.
 30. **Cambios por Pull Request** con versión de prueba en Vercel antes de publicar.
 
+## Continuidad (SOC 2 A1.2 · ISO 27001 A.8.13)
+31. **Copia de seguridad semanal cifrada** (`.github/workflows/backup.yml`): `supabase db dump` de roles, esquema y datos, en un `.7z` con AES-256 guardado 90 días en GitHub. Cómo descargarla y restaurarla: `docs/COPIAS-DE-SEGURIDAD.md`. No incluye las fotos de Storage.
+
+## Configurado fuera del código
+- **2FA** con app de autenticación en las cuentas de GitHub, Vercel y Supabase de quienes administran.
+- **GitHub:** `main` protegida (cambios solo por Pull Request), *secret scanning* con *push protection*, CodeQL y alertas de Dependabot.
+
 ## Pendientes que se configuran fuera del código
-- **2FA** en las cuentas de GitHub, Vercel y Supabase de quienes administran.
-- **Supabase:** "Confirm email" activado; SMTP propio para los mails; copias de seguridad periódicas (el plan Free no incluye restauración a un punto en el tiempo); revisar que el proyecto no quede pausado por inactividad (plan Free).
+- **Copias de seguridad:** cargar los secretos `SUPABASE_DB_URL` y `BACKUP_PASSWORD` (ver `docs/COPIAS-DE-SEGURIDAD.md`) y probar una restauración cada 3 meses.
+- **Supabase:** "Confirm email" activado; SMTP propio para los mails; revisar que el proyecto no quede pausado por inactividad (plan Free).
 - **Vercel:** proteger las versiones de prueba (*Deployment Protection*), porque usan la base real.
-- **GitHub:** proteger `main` (exigir PR y CI en verde) y activar *secret scanning* y *push protection*.
 - **Revisión trimestral de accesos:** quitar administradoras que ya no trabajan en la tienda.
 
 ---
