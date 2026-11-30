@@ -69,6 +69,11 @@ end;
 $$;
 revoke all on function public.registrar_auditoria() from public, anon, authenticated;
 
+-- restock_on_cancel (schema.sql) también es una función de trigger: devuelve el stock al
+-- cancelar un pedido. Nadie la llama por la API, así que se le quita el permiso de ejecución
+-- (el trigger sigue funcionando). Lo pide el asesor de seguridad de Supabase.
+revoke all on function public.restock_on_cancel() from public, anon, authenticated;
+
 drop trigger if exists auditoria on public.products;
 create trigger auditoria after insert or update or delete on public.products
   for each row execute function public.registrar_auditoria();
