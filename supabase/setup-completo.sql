@@ -385,3 +385,10 @@ grant insert, update, delete on public.categories, public.products to authentica
 grant select on public.newsletter, public.admins, public.orders, public.order_items to authenticated;
 grant update (status) on public.orders to authenticated;
 grant select, update on public.withdrawals to authenticated;
+
+-- ===== Índices de rendimiento (igual que supabase/indices-rendimiento.sql) =====
+create index if not exists products_category_idx on public.products (category_id) where active;
+create index if not exists products_activos_fecha_idx on public.products (created_at desc, id desc) where active;
+create index if not exists products_ofertas_idx on public.products (id) where active and promo_percent is not null;
+create index if not exists orders_fecha_idx on public.orders (created_at desc);
+create index if not exists order_items_order_idx on public.order_items (order_id);
