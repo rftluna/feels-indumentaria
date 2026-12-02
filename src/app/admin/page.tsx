@@ -11,6 +11,7 @@ import { ChangePassword, Login } from "@/components/auth-forms";
 import { CategoriasAdmin } from "./categorias-admin";
 import { ActividadAdmin } from "./actividad-admin";
 import { FotosAdmin } from "./fotos-admin";
+import { DosFactores } from "./dos-factores";
 import { ProductoForm } from "./producto-form";
 import Image from "next/image";
 import { borrarImagen } from "@/lib/imagenes";
@@ -94,11 +95,14 @@ export default function AdminPage() {
 
   return (
     <Shell>
-      <div className="mb-6 flex items-center justify-between text-sm">
-        <span>Sesión: {session.user.email}</span>
-        <button onClick={() => sb.auth.signOut()} className="underline">Cerrar sesión</button>
-      </div>
-      <Dashboard email={session.user.email ?? ""} />
+      {/* key: si cambia la sesión (otra cuenta), se vuelve a verificar el segundo factor */}
+      <DosFactores key={session.user.id} sb={sb}>
+        <div className="mb-6 flex items-center justify-between text-sm">
+          <span>Sesión: {session.user.email}</span>
+          <button onClick={() => sb.auth.signOut()} className="underline">Cerrar sesión</button>
+        </div>
+        <Dashboard email={session.user.email ?? ""} />
+      </DosFactores>
     </Shell>
   );
 }

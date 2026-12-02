@@ -76,7 +76,9 @@ create table if not exists public.admins (
 
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from admins where user_id = auth.uid());
+  -- Solo con sesión verificada en dos pasos (aal2): ver supabase/2fa-admins.sql
+  select exists (select 1 from admins where user_id = auth.uid())
+     and coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2';
 $$;
 
 -- ---------- Row Level Security ----------
