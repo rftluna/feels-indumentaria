@@ -25,6 +25,12 @@ export type Product = {
   active: boolean;
 };
 
+/** Lo que necesita una tarjeta de producto en los listados (sin descripción ni talles). */
+export type ProductSummary = Pick<
+  Product,
+  "id" | "slug" | "name" | "price" | "image_url" | "category_id" | "promo_label" | "promo_min_qty" | "promo_percent" | "stock"
+>;
+
 export type CartItem = {
   productId: number;
   slug: string;
