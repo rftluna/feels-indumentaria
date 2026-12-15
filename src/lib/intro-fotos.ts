@@ -1,18 +1,12 @@
 /**
  * Fotos de la presentación de inicio (componente IntroPortada).
  *
- * En cada visita se eligen al azar 3 de `hombre` y 3 de `mujer`.
+ * Feels muestra solo fotos de mujer con ropa urbana. Hasta 6 tarjetas, al azar en cada visita.
  * Las rutas son archivos de /public/intro (WebP, 1200 x 1600 px, recorte 3:4).
  * Origen y licencias: src/lib/creditos.ts ("Presentación de inicio").
- * Si hay menos de 3 fotos de algún grupo, la presentación no se muestra (ver HAY_PRESENTACION).
+ * Si hay menos de 3 fotos, la presentación no se muestra (ver HAY_PRESENTACION).
  */
-export const FOTOS_INTRO: { hombre: string[]; mujer: string[] } = {
-  hombre: [
-    "/intro/hombre-01.webp",
-    "/intro/hombre-02.webp",
-    "/intro/hombre-03.webp",
-    "/intro/hombre-04.webp",
-  ],
+export const FOTOS_INTRO: { mujer: string[] } = {
   mujer: [
     "/intro/mujer-01.webp",
     "/intro/mujer-02.webp",
@@ -21,5 +15,5 @@ export const FOTOS_INTRO: { hombre: string[]; mujer: string[] } = {
   ],
 };
 
-/** La presentación solo se muestra si hay fotos suficientes de cada grupo (3 para llenar las tarjetas). */
-export const HAY_PRESENTACION = FOTOS_INTRO.hombre.length >= 3 && FOTOS_INTRO.mujer.length >= 3;
+/** La presentación solo se muestra si hay al menos 3 fotos para las tarjetas. */
+export const HAY_PRESENTACION = FOTOS_INTRO.mujer.length >= 3;

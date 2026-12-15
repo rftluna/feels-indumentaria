@@ -4,10 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { FOTOS_INTRO } from "@/lib/intro-fotos";
 
-const TARJETAS = 6;
 const TAU = Math.PI * 2;
+/** Hasta 6 tarjetas (una por foto, sin repetir). */
+const TARJETAS = Math.min(6, FOTOS_INTRO.mujer.length);
+/** Las primeras van al anillo interior y el resto al exterior. */
+const EN_INTERIOR = Math.ceil(TARJETAS / 2);
 
-/** Dos anillos alrededor del logo: 3 tarjetas en el interior y 3 en el exterior. */
+/** Dos anillos alrededor del logo. */
 const ANILLOS = [
   { radio: 0.34, velocidad: 0.55, fase: 0 }, // interior, gira algo más rápido
   { radio: 0.46, velocidad: 0.4, fase: Math.PI / 3 }, // exterior
@@ -27,13 +30,13 @@ const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
 const entre0y1 = (x: number) => Math.min(1, Math.max(0, x));
 
 /**
- * Presentación al entrar a la portada: las fotos de ropa urbana (al azar, de hombre y de mujer)
- * llegan en espiral desde los bordes, se acomodan en dos anillos y giran alrededor del logo
- * flotando. Se muestra en cada visita a la portada (ver page.tsx).
+ * Presentación al entrar a la portada: las fotos de ropa urbana de mujer (al azar) llegan en
+ * espiral desde los bordes, se acomodan en dos anillos y giran alrededor del logo flotando.
+ * Se muestra en cada visita a la portada (ver page.tsx).
  * La posición se calcula en cada cuadro; con movimiento reducido quedan fijas en los anillos.
  */
 export function IntroPortada() {
-  // Una foto por tarjeta; las tarjetas pares son de hombre y las impares de mujer.
+  // Una foto distinta por tarjeta, elegida al azar entre las de mujer.
   const [fotos, setFotos] = useState<(string | undefined)[]>([]);
   const [abierta, setAbierta] = useState(true);
   const tarjetas = useRef<(HTMLElement | null)[]>([]);
@@ -41,12 +44,7 @@ export function IntroPortada() {
   useEffect(() => {
     // Se elige al azar solo en el navegador, después de cargar: el servidor no puede saberlo.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- elegir las fotos al azar al cargar
-    setFotos(
-      Array.from({ length: TARJETAS }, (_, i) => {
-        const lista = i % 2 === 0 ? FOTOS_INTRO.hombre : FOTOS_INTRO.mujer;
-        return elegirAlAzar(lista, 3)[Math.floor(i / 2)];
-      }),
-    );
+    setFotos(elegirAlAzar(FOTOS_INTRO.mujer, TARJETAS));
   }, []);
 
   useEffect(() => {
@@ -68,8 +66,11 @@ export function IntroPortada() {
 
       elementos.forEach((el, i) => {
         const { w, h } = medidas[i];
-        const anillo = ANILLOS[i < 3 ? 0 : 1];
-        const angulo0 = (i % 3) * (TAU / 3) + anillo.fase;
+        const esInterior = i < EN_INTERIOR;
+        const anillo = ANILLOS[esInterior ? 0 : 1];
+        const enEsteAnillo = esInterior ? EN_INTERIOR : TARJETAS - EN_INTERIOR;
+        const lugar = esInterior ? i : i - EN_INTERIOR;
+        const angulo0 = (lugar * TAU) / enEsteAnillo + anillo.fase;
         const radioFinal = base * anillo.radio;
         // Entrada: de 0 a 1 en 1,5 s, escalonada por tarjeta (con movimiento reducido, ya está).
         const entrada = reducido ? 1 : easeOutCubic(entre0y1((t - (0.15 + i * 0.12)) / 1.5));
@@ -125,7 +126,6 @@ export function IntroPortada() {
             {fotos[i] && (
               <Image src={fotos[i]} alt="" fill sizes="170px" className="intro-foto" />
             )}
-            <figcaption className="intro-etiqueta">{i % 2 === 0 ? "Hombre" : "Mujer"}</figcaption>
           </figure>
         ))}
       </div>
