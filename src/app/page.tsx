@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { getPortadaUrl, getProducts } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
+import { IntroPortada } from "@/components/intro-portada";
+import { HAY_PRESENTACION } from "@/lib/intro-fotos";
 
 export const revalidate = 60;
 
@@ -10,6 +12,7 @@ export default async function Home() {
 
   return (
     <>
+      {HAY_PRESENTACION && <IntroPortada />}
       <section className="relative mx-auto h-[60vh] max-w-7xl overflow-hidden md:h-[75vh]">
         <Image
           src={portada}
