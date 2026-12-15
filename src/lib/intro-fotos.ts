@@ -12,6 +12,11 @@ export const FOTOS_INTRO: { mujer: string[] } = {
     "/intro/mujer-02.webp",
     "/intro/mujer-03.webp",
     "/intro/mujer-04.webp",
+    "/intro/mujer-05.webp",
+    "/intro/mujer-06.webp",
+    "/intro/mujer-07.webp",
+    "/intro/mujer-08.webp",
+    "/intro/mujer-09.webp",
   ],
 };
 
