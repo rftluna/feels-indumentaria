@@ -18,6 +18,7 @@ export default function CartPage() {
   const t = cartTotals(items);
   const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", website: "" });
   const [loading, setLoading] = useState(false);
+  const [acepta, setAcepta] = useState(false);
   const [error, setError] = useState("");
   const { user, datos } = useSesion();
 
@@ -52,6 +53,7 @@ export default function CartPage() {
     if (!EMAIL_RE.test(fields.email)) return setError("Ingresá un email válido.");
     if (fields.phone && !PHONE_RE.test(fields.phone)) return setError("El teléfono solo puede tener números, espacios, +, - y paréntesis.");
     if (fields.address.length < 5) return setError("Ingresá una dirección de envío.");
+    if (!acepta) return setError("Para finalizar la compra tenés que aceptar los términos y la política de privacidad.");
     const totals = cartTotals(items);
     if (totals.subtotal - totals.discount < STORE.minOrder)
       return setError(`La compra mínima para envíos es de ${shortPrice(STORE.minOrder)}.`);
@@ -118,11 +120,11 @@ export default function CartPage() {
                 <span className="text-sm text-neutral-500">Talle {i.size}</span>
                 <div className="mt-auto flex items-center gap-3">
                   <div className="flex items-center border border-neutral-300 text-sm">
-                    <button className="px-2 py-1" onClick={() => setQty(i.productId, i.size, i.quantity - 1)}>−</button>
-                    <span className="w-6 text-center">{i.quantity}</span>
-                    <button className="px-2 py-1" onClick={() => setQty(i.productId, i.size, i.quantity + 1)}>+</button>
+                    <button className="px-2 py-1" aria-label={`Restar una unidad de ${i.name}`} onClick={() => setQty(i.productId, i.size, i.quantity - 1)}>−</button>
+                    <span className="w-6 text-center" aria-live="polite" aria-label={`Cantidad: ${i.quantity}`}>{i.quantity}</span>
+                    <button className="px-2 py-1" aria-label={`Sumar una unidad de ${i.name}`} onClick={() => setQty(i.productId, i.size, i.quantity + 1)}>+</button>
                   </div>
-                  <button onClick={() => remove(i.productId, i.size)} className="text-xs text-neutral-500 underline">Quitar</button>
+                  <button onClick={() => remove(i.productId, i.size)} aria-label={`Quitar ${i.name} del carrito`} className="text-xs text-neutral-500 underline">Quitar</button>
                 </div>
               </div>
               <span className="font-semibold">{formatPrice(i.price * i.quantity)}</span>
@@ -167,6 +169,7 @@ export default function CartPage() {
               type={type}
               required={req}
               placeholder={label}
+              aria-label={label}
               maxLength={LIMITS[k]}
               autoComplete={{ name: "name", email: "email", phone: "tel", address: "street-address" }[k]}
               value={form[k]}
@@ -175,7 +178,14 @@ export default function CartPage() {
               className="w-full border border-neutral-300 px-3 py-2 text-sm outline-none read-only:bg-neutral-50 read-only:text-neutral-500 focus:border-black"
             />
           ))}
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          <label className="flex items-start gap-2 text-xs text-neutral-600">
+            <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} className="mt-0.5" />
+            <span>
+              Acepto los <Link href="/info#terminos" target="_blank" className="underline">términos y condiciones</Link> y la{" "}
+              <Link href="/info#privacidad" target="_blank" className="underline">política de privacidad</Link>.
+            </span>
+          </label>
+          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
           <button disabled={loading} className="w-full bg-black py-3 text-sm font-bold tracking-widest text-white uppercase disabled:bg-neutral-400">
             {loading ? "Procesando..." : "Finalizar compra"}
           </button>

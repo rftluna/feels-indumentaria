@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { STORE, shortPrice } from "@/lib/config";
+import { STORE, TITULAR, shortPrice } from "@/lib/config";
 import { getSupabase } from "@/lib/supabase";
 import { clean, EMAIL_RE, LIMITS } from "@/lib/security";
 import { Honeypot } from "@/components/honeypot";
@@ -177,7 +177,11 @@ export function Footer() {
                   <SendIcon />
                 </button>
               </form>
-              {msg && <p className="mt-2 text-xs text-neutral-600">{msg}</p>}
+              <p className="mt-2 text-[11px] text-neutral-600">
+                Solo para novedades de la tienda. Te das de baja cuando quieras.{" "}
+                <Link href="/info#privacidad" className="underline">Privacidad</Link>
+              </p>
+              {msg && <p role="status" className="mt-2 text-xs text-neutral-600">{msg}</p>}
             </div>
           </div>
         </div>
@@ -185,6 +189,20 @@ export function Footer() {
           <p className="font-logo text-sm tracking-normal text-black normal-case">{STORE.name}</p>
           <div className="space-y-1 md:pr-16 md:text-right">
             <p>Copyright {STORE.name} - {new Date().getFullYear()}. Todos los derechos reservados.</p>
+            {(TITULAR.nombre || TITULAR.cuit) && (
+              <p>
+                {TITULAR.nombre}
+                {TITULAR.nombre && TITULAR.cuit && " · "}
+                {TITULAR.cuit && `CUIT ${TITULAR.cuit}`} · {STORE.address}
+              </p>
+            )}
+            {TITULAR.dataFiscalUrl && (
+              <p>
+                <a href={TITULAR.dataFiscalUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-black hover:underline">
+                  Data Fiscal (ARCA)
+                </a>
+              </p>
+            )}
             <p>
               Defensa de las y los consumidores. Para reclamos{" "}
               <a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener noreferrer" className="font-bold text-black hover:underline">
