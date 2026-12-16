@@ -24,6 +24,7 @@ pide una auditoría.
 
 ## Cuentas (panel y clientas)
 13. **Contraseña segura obligatoria:** 10 caracteres o más, letra, número, símbolo y sin espacios, con checklist en vivo.
+13b. **Verificación en dos pasos (2FA) obligatoria en el panel:** después de la contraseña se pide el código de una app de autenticación (TOTP). La base también lo exige: `is_admin()` solo es verdadero con sesión `aal2` (`supabase/2fa-admins.sql`), así que una contraseña robada no alcanza para ver pedidos ni cambiar productos. Si una administradora pierde el celular, el comando para resetear su factor está en ese mismo archivo.
 14. **Límite de intentos de login:** 5 fallidos bloquean 15 minutos (se suma al límite de Supabase Auth).
 15. **Recuperación de contraseña por mail**, con 60 segundos de espera entre envíos.
 16. **Reautenticación:** para cambiar la contraseña hay que ingresar la actual.

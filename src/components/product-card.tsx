@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatPrice } from "@/lib/config";
-import type { Product } from "@/lib/types";
+import type { ProductSummary } from "@/lib/types";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product }: { product: ProductSummary }) {
   return (
     <Link href={`/producto/${product.slug}`} className="group block">
       <div className="relative aspect-[3/4] overflow-hidden bg-neutral-100">

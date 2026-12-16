@@ -26,6 +26,7 @@ Estado en Feels Indumentaria: ✅ hecho · 🟡 parcial / se verifica después d
 | A11 | Validar todo lo que llega por la URL (ids, búsquedas, slugs) | ✅ |
 | A12 | Mensajes de error genéricos (no revelar si un email existe ni errores internos) | ✅ |
 | A13 | Contraseña fuerte: largo mínimo, letra, número, símbolo, sin espacios | ✅ |
+| A13b | 2FA obligatorio en el panel (TOTP, exigido también por RLS con aal2) | ✅ correr `supabase/2fa-admins.sql` |
 | A14 | Límite de intentos de login con bloqueo temporal | ✅ |
 | A15 | Recuperar contraseña por mail, con espera entre envíos | ✅ |
 | A16 | Pedir la contraseña actual antes de cambiarla | ✅ |
