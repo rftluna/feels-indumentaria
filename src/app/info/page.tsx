@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { STORE, shortPrice } from "@/lib/config";
+import { STORE, TITULAR, shortPrice } from "@/lib/config";
 import { faq } from "@/lib/faq";
 import { creditos } from "@/lib/creditos";
 
@@ -23,7 +23,7 @@ const sections: [string, string, string[]][] = [
     "Cuentas: podés crear una cuenta para ver tus compras. Sos responsable de mantener tu contraseña en secreto. Podemos suspender cuentas usadas de forma indebida, y vos podés eliminar la tuya cuando quieras desde Mi cuenta.",
   ]],
   ["privacidad", "Política de privacidad", [
-    `Responsable: ${STORE.name}. Contacto para temas de datos personales: WhatsApp ${STORE.whatsappLocal}.`,
+    `Responsable: ${STORE.name}${TITULAR.nombre ? ` (${TITULAR.nombre}${TITULAR.cuit ? `, CUIT ${TITULAR.cuit}` : ""})` : ""}, ${STORE.address}. Contacto para temas de datos personales: WhatsApp ${STORE.whatsappLocal}.`,
     "Datos que guardamos: de cada pedido, nombre, email, teléfono y dirección de envío; si creás una cuenta, tu email, tu nombre, teléfono y dirección (la contraseña la guarda cifrada nuestro proveedor de autenticación: nadie de la tienda puede verla); si te suscribís al newsletter, tu email.",
     "Para qué los usamos: para procesar, cobrar y enviar tu pedido; para que veas tus compras en Mi cuenta; y, si te suscribiste, para enviarte novedades. No los vendemos ni los usamos para publicidad de terceros.",
     "Base legal: la compra que pedís (contrato) y tu consentimiento al crear la cuenta o suscribirte. Podés retirar el consentimiento cuando quieras.",
